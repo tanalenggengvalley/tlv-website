@@ -58,7 +58,7 @@ q('form').onsubmit=e=>{
  const msg=en?'Hi TLV, could you confirm availability and rates for '+unit+' from '+fmt(a)+' to '+fmt(b)+'?':'Salam TLV, boleh semak kekosongan dan harga '+unit+'? Tarikh masuk '+fmt(a)+', tarikh keluar '+fmt(b)+'.'
  location.href='https://wa.me/60108713675?text='+encodeURIComponent(msg)
 }
-const endpoint=''
+const endpoint='https://script.google.com/macros/s/AKfycbx6YtfaARPBp-O_DcTNlkR-u3NUteTqFWZ98LYX3bV4zLuHdtsCO_OXcoPiZYvpTQtvzw/exec'
 const ids=['TAPAK-1C','TAPAK-1D','DECK-A','DECK-B','CHALET-MELUR','CHALET-MELATI']
 const iso=d=>d.toISOString().slice(0,10),shift=(s,n)=>iso(new Date(Date.parse(s)+86400000*n))
 const stay=q('#stay'),cal=q('#cal'),grid=q('#days')
@@ -100,15 +100,15 @@ b.onchange=paint
 q('#lang').addEventListener('click',paint)
 async function refresh(){
  if(!endpoint||waiting)return
- waiting=true
+ waiting=true; q('#refresh').disabled=true; q('#status').textContent=en?'Checking dates…':'Menyemak tarikh…'
  try{
  const r=await fetch(endpoint,{cache:'no-store',signal:AbortSignal.timeout(15000)})
  const v=await r.json()
  if(!v.ok||!Array.isArray(v.units)||!v.units.every(u=>ids.includes(u.id)&&Array.isArray(u.busy)&&u.busy.every(t=>Array.isArray(t)&&t.length===2&&t[0]<t[1]&&t.every(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)))))throw Error()
  records=v.units
- }catch{records=null}finally{waiting=false;paint()}
+ }catch{records=null}finally{waiting=false;q('#refresh').disabled=false;paint()}
 }
-if(endpoint){refresh();q('#refresh').onclick=refresh;window.addEventListener('focus',refresh)}
+if(endpoint){paint();refresh();q('#refresh').onclick=refresh;window.addEventListener('focus',refresh)}
 </script></html>
 <!--Copyright (c) 2011 by Santiago Orozco (hi@typemade.mx) with reserved name Italiana
 
