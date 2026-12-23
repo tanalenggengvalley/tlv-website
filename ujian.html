@@ -146,10 +146,10 @@ async function refresh(){
  if(waiting)return
  waiting=true;records=null;failed=false;paint()
  try{
- const r=await fetch(endpoint,{cache:'no-store',signal:AbortSignal.timeout(16000)})
+ const r=await fetch(endpoint+'?mode=ujian9',{cache:'no-store',signal:AbortSignal.timeout(16000)})
  const v=await r.json()
  const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&iso(new Date(x))===x
- if(!v.ok||!date(v.today)||!v.units?.length||new Set(v.units.map(u=>u.id)).size!==v.units.length||!v.units.every(u=>ids.includes(u.id)&&Array.isArray(u.busy)&&u.busy.every(x=>Array.isArray(x)&&x.length===2&&x.every(date)&&x[0]<x[1])))throw Error()
+ if(v.mode!=='ujian9'||!v.ok||!date(v.today)||!v.units?.length||new Set(v.units.map(u=>u.id)).size!==v.units.length||!v.units.every(u=>ids.includes(u.id)&&Array.isArray(u.busy)&&u.busy.every(x=>Array.isArray(x)&&x.length===2&&x.every(date)&&x[0]<x[1])))throw Error()
  a.min=v.today;a.oninput()
  if(month.slice(0,7)<v.today.slice(0,7))month=v.today.slice(0,7)+'-01'
  records=v.units
@@ -187,15 +187,16 @@ form.onsubmit=async ev=>{
  sending=true;q('#order button').disabled=true;out.textContent=t('Menghantar…','Sending…')
  q('#details').inert=true
  try{
- values.file=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(file)})
+ values.pin=values.pin.trim();values.file=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(file)})
  const response=await fetch(endpoint,{method:'POST',body:JSON.stringify({...values,...choice,pax:Number(values.pax)}),signal:AbortSignal.timeout(60000)})
- const v=await response.json()
- if(v.test&&v.id===choice.id){form.reset();form.hidden=true;out.textContent=t('Ujian diterima. Menunggu semakan admin. Simpan ID ini ','Test received. Pending admin review. Save this ID ')+v.id}
+ if(!response.ok)throw Error('HTTP '+response.status)
+ const v=await response.json().catch(()=>{throw Error('RESPONSE')})
+ if(v.test&&v.id===choice.id){form.reset();form.hidden=true;await refresh();out.textContent=t('Ujian diterima. Menunggu semakan admin. Simpan ID ini ','Test received. Pending admin review. Save this ID ')+v.id}
  else if(v.error==='busy')out.textContent=t('Unit bertindih. Pilih tarikh lain.','Dates unavailable. Choose another stay.')
  else if(v.error==='pin')out.textContent=t('Semak kod ujian.','Check the test code.')
  else if(['input','file'].includes(v.error))out.textContent=t('Semak maklumat dan resit.','Check details and receipt.')
- else throw Error()
- }catch{out.textContent=t('Status tidak pasti. Semak tab Ujian_TLV sebelum cuba lagi. ','Check Ujian_TLV before retrying. ')+choice.id}
+ else throw Error(['DATA','RESIT','LOCK','SHEET','TARIKH','FOLDER','AKSES','SIMPAN_FAIL','SIMPAN_REKOD','check'].includes(v.error)?v.error:'API')
+ }catch(err){out.textContent='['+(err.name==='Error'?err.message:err.name)+'] '+t('Status tidak pasti. Semak tab Ujian_TLV sebelum cuba lagi. ','Check Ujian_TLV before retrying. ')+choice.id}
  finally{sending=false;q('#order button').disabled=false;q('#details').inert=false}
 }
 
