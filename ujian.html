@@ -107,15 +107,14 @@ const ids=['TAPAK-1C','TAPAK-1D','DECK-A','DECK-B','CHALET-MELUR','CHALET-MELATI
 const iso=d=>d.toISOString().slice(0,10),shift=(s,n)=>iso(new Date(Date.parse(s)+86400000*n))
 const stay=q('#stay'),grid=q('#days'),t=(ms,eng)=>en?eng:ms
 let month=a.min.slice(0,7)+'-01',records=null,waiting=false,failed=false
-// Kadar setiap malam: [Isnin-Khamis, Jumaat/Ahad, Sabtu/cuti umum]. Mesti sama dengan tab Unit.
-const rates={'TAPAK-1C':[100,100,150],'TAPAK-1D':[130,130,200],'DECK-A':[200,250,300],'DECK-B':[200,250,300],'CHALET-MELUR':[220,220,290],'CHALET-MELATI':[180,180,250]}
-// Cuti umum bertarikh tetap (bulan-hari) sahaja. Cuti lain akan dibaca daripada tab Cuti.
-const fixedHolidays=['01-01','05-01','08-31','09-16','12-25']
+// Kadar dan cuti umum dibaca daripada tab Unit dan Cuti melalui API.
+let holidays=[]
+const maxNights=60
 function quote(id,start,end){
- const nights=[]
+ const nights=[],rates=records.find(u=>u.id===id).rates
  for(let d=start;d<end;d=shift(d,1)){
- const day=new Date(d).getUTCDay(),holiday=fixedHolidays.includes(d.slice(5))
- nights.push({d,holiday,rm:rates[id][holiday||day===6?2:day===5||day===0?1:0]})
+ const day=new Date(d).getUTCDay(),holiday=holidays.includes(d)
+ nights.push({d,holiday,rm:rates[holiday||day===6?2:day===5||day===0?1:0]})
  }
  return {nights,total:nights.reduce((n,x)=>n+x.rm,0)}
 }
@@ -124,7 +123,7 @@ function bill(id,start,end){
  return v.nights.map(x=>'<div><span>'+new Date(x.d).toLocaleDateString(en?'en-GB':'ms-MY',{timeZone:'UTC',weekday:'long',day:'numeric',month:'short'})+(x.holiday?t(' · cuti umum',' · public holiday'):'')+'</span><span>RM'+x.rm+'</span></div>').join('')+'<div class="sum"><span>'+t('Jumlah','Total')+' · '+v.nights.length+t(' malam',v.nights.length>1?' nights':' night')+'</span><span>RM'+v.total+'</span></div>'
 }
 function showBill(){
- if(!choice)return
+ if(!choice||!records)return
  q('#summary').textContent=stay.options[ids.indexOf(choice.unit)].textContent+' · '+choice.start+' → '+choice.end
  q('#bill').innerHTML=bill(choice.unit,choice.start,choice.end)
 }
@@ -156,7 +155,7 @@ function paint(){
 }
 function showUnits(){
  if(!sending)q("#checkout").hidden=true
- const choices=q('#choices'),valid=a.value>=a.min&&b.value>a.value
+ const choices=q('#choices'),valid=a.value>=a.min&&b.value>a.value&&Date.parse(b.value)-Date.parse(a.value)<=maxNights*86400000
  choices.replaceChildren()
  q('#heading').textContent=valid?t('Penginapan','Stays')+' · '+(Date.parse(b.value)-Date.parse(a.value))/86400000+t(' malam',' nights'):t('Pilih tarikh','Choose dates')
  let available=[]
@@ -197,10 +196,10 @@ async function refresh(){
  const r=await fetch(endpoint+'?mode=ujian9',{cache:'no-store',signal:AbortSignal.timeout(16000)})
  const v=await r.json()
  const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&iso(new Date(x))===x
- if(v.mode!=='ujian9'||!v.ok||!date(v.today)||!v.units?.length||new Set(v.units.map(u=>u.id)).size!==v.units.length||!v.units.every(u=>ids.includes(u.id)&&Array.isArray(u.busy)&&u.busy.every(x=>Array.isArray(x)&&x.length===2&&x.every(date)&&x[0]<x[1])))throw Error()
+ if(v.mode!=='ujian9'||!Array.isArray(v.holidays)||!v.holidays.every(date)||!v.units?.every(u=>u.rates?.length===3&&u.rates.every(x=>x>0))||!v.ok||!date(v.today)||!v.units?.length||new Set(v.units.map(u=>u.id)).size!==v.units.length||!v.units.every(u=>ids.includes(u.id)&&Array.isArray(u.busy)&&u.busy.every(x=>Array.isArray(x)&&x.length===2&&x.every(date)&&x[0]<x[1])))throw Error()
  a.min=v.today;a.oninput()
  if(month.slice(0,7)<v.today.slice(0,7))month=v.today.slice(0,7)+'-01'
- records=v.units
+ records=v.units;holidays=v.holidays
  }catch{failed=true}finally{waiting=false;paint()}
 }
 q('#refresh').onclick=refresh
@@ -242,6 +241,7 @@ form.onsubmit=async ev=>{
  const v=await response.json().catch(()=>{throw Error('RESPONSE')})
  if(v.test&&v.id===choice.id){form.reset();form.hidden=true;await refresh();out.textContent=t('Ujian diterima. Menunggu semakan admin. Simpan ID ini ','Test received. Pending admin review. Save this ID ')+v.id}
  else if(v.error==='busy')out.textContent=t('Unit bertindih. Pilih tarikh lain.','Dates unavailable. Choose another stay.')
+ else if(v.error==='price'){await refresh();if(!records)throw Error('API');form.elements.amount.value=quote(choice.unit,choice.start,choice.end).total;showBill();out.textContent=t('Harga telah dikemas kini. Semak jumlah baharu sebelum hantar semula.','The price was updated. Check the new total before resubmitting.')}
  else if(v.error==='pin')out.textContent=t('Semak kod ujian.','Check the test code.')
  else if(['input','file'].includes(v.error))out.textContent=t('Semak maklumat dan resit.','Check details and receipt.')
  else throw Error(['DATA','RESIT','LOCK','SHEET','TARIKH','FOLDER','AKSES','SIMPAN_FAIL','SIMPAN_REKOD','check'].includes(v.error)?v.error:'API')
