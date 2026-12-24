@@ -42,7 +42,11 @@ h1{font-size:clamp(54px,7.25vw,110px);line-height:.94}
 #choices span{display:block;font:13px Arial;margin-top:6px}
 #book .box{scroll-margin-top:12px}#notice{margin:12px 0}#plan button:disabled{background:#69736a}
 @media(max-width:680px){#book nav{font-size:12px}.box{padding:14px 10px}.bar b{font-size:17px}.bar button{width:35px;height:35px}#days{gap:3px}#days button{font-size:14px;min-height:57px;padding:5px 0;border-radius:7px}#days b,#days em{font-size:10px}.key{font-size:11px;gap:8px}#choices{grid-template-columns:1fr 1fr}.intro p{font-size:14px}#book nav div{gap:7px}#book nav button{padding:6px 8px}#plan{grid-template-columns:repeat(2,minmax(0,1fr))}#plan label:first-child,#plan button{grid-column:1/-1}}
-.ridge{background:radial-gradient(ellipse at 70% 95%,#416550,transparent 65%),#193730;color:#fff9eb;overflow:hidden}
+#order{display:block;background:white;box-shadow:none;margin:0;padding:0}#order[hidden]{display:none!important}
+#order label{display:block;margin:16px 0;line-height:1.5}#order input{border:1px solid #cfdbd1;border-radius:8px;padding:10px;margin-top:4px;height:48px}
+#order aside{background:#fff1cd;padding:18px;border-radius:14px}#order h3{font:26px Georgia}#order .fields{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}#order button{background:#194934;color:white}
+#order input[type=file]{font-size:14px}#order input:disabled{opacity:1}#response{display:block;padding:15px 0;overflow-wrap:anywhere}#order small{letter-spacing:1px}
+@media(max-width:650px){#order .fields{display:block}}.ridge{background:radial-gradient(ellipse at 70% 95%,#416550,transparent 65%),#193730;color:#fff9eb;overflow:hidden}
 #book nav{background:none;width:min(88%,1200px);padding:0;height:86px;font:15px Arial;color:#fff9eb}
 #book nav div{gap:26px}
 #book #switch{background:transparent;border:1px solid #ffffff88;color:white;padding:10px 16px;font:bold 15px Arial}
@@ -78,9 +82,8 @@ h1{font-size:clamp(54px,7.25vw,110px);line-height:.94}
 <div id="notice" role="status"></div>
 <div id="calendar" hidden><div class="bar"><button id="prev" aria-label="Bulan sebelumnya / Previous month">‹</button><b id="month"></b><button id="next" aria-label="Bulan seterusnya / Next month">›</button></div><div id="days"></div>
 <div class="key"><span><i class="dot"></i><span data-en="Many available">Banyak kosong</span></span><span><i class="dot amber"></i><span data-en="Almost full">Hampir penuh</span></span><span><i class="dot red"></i><span data-en="Fully booked">Penuh</span></span></div></div></div>
-<div class="box" id="details"><div class="bar"><b id="heading"></b><button id="refresh" style="width:auto;height:auto;border-radius:30px;font-size:13px;padding:10px" data-en="Refresh">Semak semula</button></div><div id="choices"></div><form id="plan"><label><span data-en="Choose a stay">Pilih penginapan</span><select id="stay"><option data-en="Pitch 1C">Tapak 1C</option><option data-en="Pitch 1D">Tapak 1D</option><option>Deck A</option><option>Deck B</option><option>Chalet Melur</option><option>Chalet Melati</option></select></label>
-<label><span data-en="Check-in">Tarikh masuk</span><input id="start" type="date" required></label><label><span data-en="Check-out">Tarikh keluar</span><input id="end" type="date" required></label><button data-en="Open WhatsApp →">Buka WhatsApp →</button></form><p id="help" data-en="Send the prepared WhatsApp message to check availability. Your stay is only booked after TLV confirms.">Hantar mesej yang disediakan di WhatsApp untuk semak kekosongan. Tempahan hanya sah selepas pengesahan TLV.</p>
-<p id="result" role="status"></p></div></div>
+<div class="box" id="details"><div class="bar"><b id="heading"></b><button id="refresh" style="width:auto;height:auto;border-radius:30px;font-size:13px;padding:10px" data-en="Refresh">Semak semula</button></div><div id="choices"></div><div id="price" class="price" hidden></div><form id="plan"><label><span data-en="Choose a stay">Pilih penginapan</span><select id="stay"><option data-en="Pitch 1C">Tapak 1C</option><option data-en="Pitch 1D">Tapak 1D</option><option>Deck A</option><option>Deck B</option><option>Chalet Melur</option><option>Chalet Melati</option></select></label>
+<label><span data-en="Check-in">Tarikh masuk</span><input id="start" type="date" required></label><label><span data-en="Check-out">Tarikh keluar</span><input id="end" type="date" required></label><button></button></form><p id="help"></p><p id="result" role="status"></p></div><div class="box" id="checkout" hidden><form id="order" autocomplete="off"><small data-en="Booking request">Permohonan tempahan</small><h3 data-en="Complete your booking">Lengkapkan tempahan</h3><b id="summary"></b><div id="bill" class="price"></div><div class="fields"><label><span data-en="Full name *">Nama penuh *</span><input name="name" required maxlength="160"></label><label><span data-en="Email">Emel</span><input name="email" type=email maxlength="160"></label><label><span data-en="Phone *">No. telefon *</span><input name="phone" type=tel required pattern="[+0-9 ]{7,22}"></label><label><span data-en="Adults *">Dewasa *</span><input name="adults" required type=number min=1 value=1></label><label><span data-en="Children *">Kanak-kanak *</span><input name="children" required type=number min=0 value=0></label><label><span data-en="Tent type / setup">Jenis khemah / setup</span><input name="setup" maxlength=160></label></div><aside><b>Maybank · AKU DAN ISTANBUL TRAVEL AND TOURS SDN BHD</b><br><strong id="bank" style="font:bold 22px Arial;letter-spacing:.5px;user-select:all"></strong><br><span data-en="Transfer the exact amount below, then upload your receipt. Dates are held once your request is received, not while you fill in this form.">Pindahkan jumlah tepat di bawah, kemudian muat naik resit. Tarikh dikunci selepas permohonan diterima, bukan semasa mengisi borang.</span></aside><label><span data-en="Amount to pay (RM), calculated automatically">Jumlah perlu dibayar (RM), dikira automatik</span><input name="amount" required readonly type=number min=0.01 step=0.01 max=9999999.99></label><label><span data-en="Payment receipt *">Resit pembayaran *</span><input name="file" type=file accept="image/jpeg,image/png,image/webp,application/pdf" required></label><p>JPG, PNG, WEBP, PDF · 4 MB</p><button data-en="Submit booking">Hantar tempahan</button></form><b id="response" role="status"></b></div></div>
 
 <script>
 const q=s=>document.querySelector(s)
@@ -99,20 +102,36 @@ const a=q('#start'),b=q('#end')
 a.min=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kuala_Lumpur'}).format(new Date())
 a.oninput=()=>{b.min=new Date(Date.parse(a.value||a.min)+86400000).toISOString().slice(0,10);if(b.value<b.min)b.value=''}
 a.oninput()
-q('form').onsubmit=e=>{
- e.preventDefault()
- if(q('#plan button').disabled)return;const unit=q('#stay').value,fmt=x=>x.value.split('-').reverse().join('/')
- const msg=en?'Hi TLV, could you confirm availability and rates for '+unit+' from '+fmt(a)+' to '+fmt(b)+'?':'Salam TLV, boleh semak kekosongan dan harga '+unit+'? Tarikh masuk '+fmt(a)+', tarikh keluar '+fmt(b)+'.'
- location.href='https://wa.me/60108713675?text='+encodeURIComponent(msg)
-}
 const endpoint='https://script.google.com/macros/s/AKfycbx6YtfaARPBp-O_DcTNlkR-u3NUteTqFWZ98LYX3bV4zLuHdtsCO_OXcoPiZYvpTQtvzw/exec'
 const ids=['TAPAK-1C','TAPAK-1D','DECK-A','DECK-B','CHALET-MELUR','CHALET-MELATI']
 const iso=d=>d.toISOString().slice(0,10),shift=(s,n)=>iso(new Date(Date.parse(s)+86400000*n))
 const stay=q('#stay'),grid=q('#days'),t=(ms,eng)=>en?eng:ms
 let month=a.min.slice(0,7)+'-01',records=null,waiting=false,failed=false
+// Kadar dan cuti umum dibaca daripada tab Unit dan Cuti melalui API.
+let holidays=[],opened=false
+const maxNights=60
+function quote(id,start,end){
+ const nights=[],rates=records.find(u=>u.id===id).rates
+ for(let d=start;d<end;d=shift(d,1)){
+ const day=new Date(d).getUTCDay(),holiday=holidays.includes(d)
+ nights.push({d,holiday,rm:rates[holiday||day===6?2:day===5||day===0?1:0]})
+ }
+ return {nights,total:nights.reduce((n,x)=>n+x.rm,0)}
+}
+function bill(id,start,end){
+ const v=quote(id,start,end)
+ return v.nights.map(x=>'<div><span>'+new Date(x.d).toLocaleDateString(en?'en-GB':'ms-MY',{timeZone:'UTC',weekday:'long',day:'numeric',month:'short'})+(x.holiday?t(' · cuti umum',' · public holiday'):'')+'</span><span>RM'+x.rm+'</span></div>').join('')+'<div class="sum"><span>'+t('Jumlah','Total')+' · '+v.nights.length+t(' malam',v.nights.length>1?' nights':' night')+'</span><span>RM'+v.total+'</span></div>'
+}
+function showBill(){
+ if(!choice||!records)return
+ q('#summary').textContent=stay.options[ids.indexOf(choice.unit)].textContent+' · '+choice.start+' → '+choice.end
+ q('#bill').innerHTML=bill(choice.unit,choice.start,choice.end)
+}
 const busy=(unit,start,end)=>unit.busy.some(([l,r])=>l<end&&r>start)
 function paint(){
  q('.homeLink').setAttribute('aria-label',q('.homeLink').title=t('Laman utama','Home'));q('#switch').textContent=q('#lang').textContent
+ q('#plan button').textContent=opened?t('Teruskan →','Continue →'):t('Buka WhatsApp →','Open WhatsApp →')
+ q('#help').textContent=opened?t('Tempahan hanya sah selepas TLV menyemak bayaran dan mengesahkannya.','Your stay is only booked after TLV checks your payment and confirms.'):t('Hantar mesej yang disediakan di WhatsApp untuk semak kekosongan. Tempahan hanya sah selepas pengesahan TLV.','Send the prepared WhatsApp message to check availability. Your stay is only booked after TLV confirms.')
  q('#badge').textContent=records?records.length+t(' unit',' units'):'—'
  q('#calendar').hidden=!records
  q('#notice').textContent=waiting?t('Menyemak tarikh…','Checking dates…'):failed?t('Data tidak tersedia. Cuba semula atau hubungi TLV melalui WhatsApp.','Unavailable. Retry or contact TLV via WhatsApp.'):''
@@ -137,7 +156,8 @@ function paint(){
  showUnits()
 }
 function showUnits(){
- const choices=q('#choices'),valid=a.value>=a.min&&b.value>a.value
+ if(!sending)q("#checkout").hidden=true
+ const choices=q('#choices'),valid=a.value>=a.min&&b.value>a.value&&Date.parse(b.value)-Date.parse(a.value)<=maxNights*86400000
  choices.replaceChildren()
  q('#heading').textContent=valid?t('Penginapan','Stays')+' · '+(Date.parse(b.value)-Date.parse(a.value))/86400000+t(' malam',' nights'):t('Pilih tarikh','Choose dates')
  let available=[]
@@ -154,11 +174,14 @@ function showUnits(){
  const btn=document.createElement('button')
  btn.disabled=!available.includes(i)
  btn.setAttribute('aria-pressed',String(stay.selectedIndex===i))
- btn.innerHTML=stay.options[i].textContent+'<span>'+(btn.disabled?t('Tidak tersedia','Unavailable'):t('Kosong','Available'))+'</span>'
+ btn.innerHTML=stay.options[i].textContent+'<span>'+(btn.disabled?t('Tidak tersedia','Unavailable'):t('Kosong','Available')+' · RM'+quote(id,a.value,b.value).total)+'</span>'
  btn.onclick=()=>{stay.selectedIndex=i;showUnits()}
  choices.append(btn)
  })
  }else if(stay.selectedIndex<0)stay.selectedIndex=[...stay.options].findIndex(o=>!o.disabled)
+ const priced=records&&valid&&available.includes(stay.selectedIndex)
+ q('#price').hidden=!priced
+ if(priced)q('#price').innerHTML=bill(ids[stay.selectedIndex],a.value,b.value)
  q('#plan button').disabled=waiting||!!(records&&valid&&!available.length)
  q('#result').textContent=records&&valid&&!available.length?t('Tiada unit kosong untuk keseluruhan tempoh ini.','No unit is available for the entire stay.'):''
 }
@@ -166,7 +189,7 @@ for(const dir of [-1,1])q(dir<0?'#prev':'#next').onclick=()=>{const x=new Date(m
 stay.onchange=showUnits
 a.onchange=()=>{if(a.value>=a.min){month=a.value.slice(0,7)+'-01';if(!b.value)b.value=shift(a.value,1)}paint()}
 b.onchange=showUnits
-q('#lang').addEventListener('click',paint)
+q('#lang').addEventListener('click',()=>{const hidden=q('#checkout').hidden;paint();q('#checkout').hidden=hidden;showBill()})
 q('#switch').onclick=()=>q('#lang').click()
 async function refresh(){
  if(waiting)return
@@ -175,10 +198,10 @@ async function refresh(){
  const r=await fetch(endpoint,{cache:'no-store',signal:AbortSignal.timeout(16000)})
  const v=await r.json()
  const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&iso(new Date(x))===x
- if(!v.ok||!date(v.today)||!v.units?.length||new Set(v.units.map(u=>u.id)).size!==v.units.length||!v.units.every(u=>ids.includes(u.id)&&Array.isArray(u.busy)&&u.busy.every(x=>Array.isArray(x)&&x.length===2&&x.every(date)&&x[0]<x[1])))throw Error()
+ if(!Array.isArray(v.holidays)||!v.holidays.every(date)||!v.units?.every(u=>u.rates?.length===3&&u.rates.every(x=>x>0))||!v.ok||!date(v.today)||!v.units?.length||new Set(v.units.map(u=>u.id)).size!==v.units.length||!v.units.every(u=>ids.includes(u.id)&&Array.isArray(u.busy)&&u.busy.every(x=>Array.isArray(x)&&x.length===2&&x.every(date)&&x[0]<x[1])))throw Error()
  a.min=v.today;a.oninput()
  if(month.slice(0,7)<v.today.slice(0,7))month=v.today.slice(0,7)+'-01'
- records=v.units
+ records=v.units;holidays=v.holidays;opened=v.open===true&&!!v.bank&&v.units.every(u=>u.limit?.length===3);q('#bank').textContent=v.bank||''
  }catch{failed=true}finally{waiting=false;paint()}
 }
 q('#refresh').onclick=refresh
@@ -188,7 +211,62 @@ function route(){
  if(open){scrollTo(0,0);refresh()}else if(location.hash==='#home')scrollTo(0,0)
 }
 window.addEventListener('hashchange',route)
-window.addEventListener('focus',()=>{if(!q('#book').hidden)refresh()})
+window.addEventListener('focus',()=>{if(!q('#book').hidden && q('#checkout').hidden)refresh()})
+let sending=false,choice
+const wa=msg=>'https://wa.me/60108713675?text='+encodeURIComponent(msg)
+const form=q('#order'),out=q('#response')
+q('#plan').onsubmit=async ev=>{
+ ev.preventDefault()
+ if(sending||q('#plan button').disabled)return
+ if(!opened){
+ const fmt=x=>x.value.split('-').reverse().join('/')
+ location.href=wa(en?'Hi TLV, could you confirm availability and rates for '+stay.value+' from '+fmt(a)+' to '+fmt(b)+'?':'Salam TLV, boleh semak kekosongan dan harga '+stay.value+'? Tarikh masuk '+fmt(a)+', tarikh keluar '+fmt(b)+'.')
+ return
+ }
+ const i=stay.selectedIndex,start=a.value,end=b.value
+ await refresh()
+ if(!records||!opened||i<0||stay.selectedIndex!==i||a.value!==start||b.value!==end||busy(records.find(u=>u.id===ids[i]),start,end)){
+ q('#result').textContent=t('Semak semula penginapan dan tarikh.','Recheck dates and accommodation.');return
+ }
+ choice={unit:ids[i],start,end,id:'TLV-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('').toUpperCase()}
+ form.hidden=false;form.reset();out.textContent=''
+ {const [,adults,children]=records.find(u=>u.id===ids[i]).limit;form.elements.adults.max=adults;form.elements.children.max=children}
+ form.elements.amount.value=quote(choice.unit,start,end).total
+ showBill()
+ q('#checkout').hidden=false;q('#checkout').scrollIntoView()
+}
+form.onsubmit=async ev=>{
+ ev.preventDefault()
+ if(sending)return
+ const values=Object.fromEntries(new FormData(form)),file=values.file
+ if(!file.size||file.size>4194304||!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type)){out.textContent=t('Semak format resit dan saiz maksimum 4 MB.','Check file type and 4 MB limit.');return}
+ sending=true;q('#order button').disabled=true;out.textContent=t('Menghantar…','Sending…')
+ q('#details').inert=true
+ try{
+ values.file=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(file)})
+ const response=await fetch(endpoint,{method:'POST',body:JSON.stringify({...values,...choice,adults:Number(values.adults),children:Number(values.children)}),signal:AbortSignal.timeout(60000)})
+ if(!response.ok)throw Error('HTTP '+response.status)
+ const v=await response.json().catch(()=>{throw Error('RESPONSE')})
+ if(v.received&&v.id===choice.id){
+ const ref=v.id.slice(0,12),link=document.createElement('a')
+ link.className='btn';link.target='_blank';link.rel='noopener';link.style='display:inline-block;margin-top:14px'
+ link.textContent=t('Maklumkan TLV di WhatsApp →','Tell TLV on WhatsApp →')
+ link.href=wa(t('Salam TLV, saya telah menghantar tempahan dan resit. No. rujukan: ','Hi TLV, I have submitted a booking and receipt. Reference: ')+ref)
+ form.reset();form.hidden=true;await refresh()
+ out.textContent=t('Permohonan diterima. Tarikh anda telah dikunci sementara TLV menyemak bayaran. Simpan nombor rujukan ini: ','Request received. Your dates are held while TLV checks your payment. Save this reference number: ')+ref
+ out.append(document.createElement('br'),link)
+ }
+ else if(['busy','dates'].includes(v.error))out.textContent=t('Tarikh ini baru sahaja ditempah. Jika anda sudah membayar, hubungi TLV di WhatsApp 010-871 3675.','These dates have just been taken. If you have already paid, WhatsApp TLV on 010-871 3675.')
+ else if(v.error==='price'){await refresh();if(!records)throw Error('API');form.elements.amount.value=quote(choice.unit,choice.start,choice.end).total;showBill();out.textContent=t('Harga telah dikemas kini. Semak jumlah baharu sebelum hantar semula.','The price was updated. Check the new total before resubmitting.')}
+ else if(v.error==='capacity')out.textContent=t('Bilangan tetamu melebihi kapasiti penginapan ini.','Too many guests for this stay.')
+ else if(v.error==='limit')out.textContent=t('Terlalu banyak permohonan. Jika anda sudah membayar, hubungi TLV di WhatsApp 010-871 3675.','Too many requests. If you have already paid, WhatsApp TLV on 010-871 3675.')
+ else if(v.error==='closed')out.textContent=t('Tempahan online ditutup. Jika anda sudah membayar, hubungi TLV di WhatsApp 010-871 3675.','Online booking is closed. If you have already paid, WhatsApp TLV on 010-871 3675.')
+ else if(['input','file'].includes(v.error))out.textContent=t('Semak maklumat dan resit.','Check details and receipt.')
+ else throw Error('API')
+ }catch{out.textContent=t('Status belum pasti. Jangan buat bayaran kali kedua. Tekan Hantar sekali lagi. Jika masih gagal, hubungi TLV di WhatsApp 010-871 3675 dengan rujukan ','Status unknown. Do not pay again. Press Submit once more. If it still fails, WhatsApp TLV on 010-871 3675 with reference ')+choice.id.slice(0,12)}
+ finally{sending=false;q('#order button').disabled=false;q('#details').inert=false}
+}
+
 route()
 </script></html>
 <!--Copyright (c) 2011 by Santiago Orozco (hi@typemade.mx) with reserved name Italiana
