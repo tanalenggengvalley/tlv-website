@@ -214,7 +214,7 @@ function bill(id,start,end){
 }
 function basket(){
  const lines=[...picked].map(i=>({i,open:!records[i].busy.some(([x,y])=>x<b.value&&y>a.value),sum:quote(ids[i],a.value,b.value).total}))
- const limits=[0,1,2].map(k=>lines.reduce((n,{i})=>{const [c,d,h]=records[i].limit;return n+[Math.min(c,d+h),d,h][k]},0))
+ const limits=[lines.reduce((n,{i})=>n+records[i].limit[0],0)]
  return {lines,limits,total:Math.round(lines.reduce((n,l)=>n+l.sum,0)*100)/100}
 }
 function breakdown(edit){
@@ -248,7 +248,7 @@ function katalogUnitTLV_(rows){
  return units
 }
 
-const sourceRows=[["TAPAK-1C","Tapak 1C",5,"","",100,100,150,true,"Tapak","15 × 15","15 × 15","Pitch 1C"],["TAPAK-1D","Tapak 1D",5,"","",130,130,200,true,"Tapak","25 × 25 · BBQ","25 × 25 · BBQ","Pitch 1D"],["DECK-A","Deck A",5,"","",200,250,300,true,"Deck","Khemah disediakan","Tent included","Deck A"],["DECK-B","Deck B",5,"","",200,250,300,true,"Deck","Khemah disediakan","Tent included","Deck B"],["CHALET-MELUR","Chalet Melur",4,2,2,220,220,290,true,"Chalet","Penyaman udara","Air conditioning","Chalet Melur"],["CHALET-MELATI","Chalet Melati",4,2,2,180,180,250,true,"Chalet","Kipas","Fan","Chalet Melati"]]
+const sourceRows=[["CHALET-MELATI","Chalet Melati",4,"","",180,180,250,true,"Chalet","Kipas","Fan","Chalet Melati"],["CHALET-MELUR","Chalet Melur",4,"","",220,220,290,true,"Chalet","Penyaman udara","Air conditioning","Chalet Melur"],["DECK-A","Deck A",5,"","",200,250,300,true,"Deck","Khemah disediakan","Tent included","Deck A"],["DECK-B","Deck B",5,"","",200,250,300,true,"Deck","Khemah disediakan","Tent included","Deck B"],["TAPAK-1C","Tapak 1C",5,"","",100,100,150,true,"Tapak","15 × 15","15 × 15","Pitch 1C"],["TAPAK-1D","Tapak 1D",5,"","",130,130,200,true,"Tapak","25 × 25 · BBQ","25 × 25 · BBQ","Pitch 1D"]]
 
 const holidays=[]
 const endpoint='https://script.google.com/macros/s/AKfycbx6YtfaARPBp-O_DcTNlkR-u3NUteTqFWZ98LYX3bV4zLuHdtsCO_OXcoPiZYvpTQtvzw/exec'
@@ -259,8 +259,7 @@ let loaded=false,failed=false,opened=false,multi=false,sendId=''
 const wa=msg=>'https://wa.me/60108713675?text='+encodeURIComponent(msg)
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 function capacity(i){
- const [c,d,k]=records[i].limit
- return c+t(' orang',' guests')+(d<c||k<c?' ('+d+t(' dewasa, ',' adults, ')+k+t(' kanak-kanak)',' children)'):'')
+ return records[i].limit[0]+t(' orang',' guests')
 }
 const ids=records.map(x=>x.id),t=(x,y)=>en?y:x,shift=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10)
 const a=q('#start'),b=q('#end'),form=q('#order'),out=q('#response')
