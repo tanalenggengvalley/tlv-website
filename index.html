@@ -363,7 +363,7 @@ function storyBackdrop(v){
 const q=s=>document.querySelector(s)
 let en=false
 const art=["<svg viewBox=\"0 0 240 125\" aria-hidden=\"true\"><circle cx=\"158\" cy=\"43\" r=\"38\" fill=\"#ffdd98\"/><ellipse cx=\"122\" cy=\"101\" rx=\"115\" ry=\"18\" fill=\"#cfdfb8\"/><use href=\"#tree\" transform=\"translate(31 24) scale(.5)\"/><use href=\"#tree\" transform=\"translate(207 5) scale(.65)\"/><g stroke=\"#214335\" stroke-width=\"2\" stroke-linejoin=\"round\"><path fill=\"#e39e45\" d=\"M36 99L88 23l60 80z\"/><path fill=\"#fbd387\" d=\"M88 23l60 80 60-14-59-62Z\"/><path fill=\"#23483c\" d=\"M65 99l23-61 27 63Z\"/><path d=\"M80 12l79 100M97 12L26 111M88 23L9 98M149 27l78 67\" fill=\"none\"/></g></svg>", "<svg viewBox=\"0 0 240 125\" aria-hidden=\"true\"><circle cx=\"158\" cy=\"43\" r=\"38\" fill=\"#ffdd98\"/><ellipse cx=\"122\" cy=\"101\" rx=\"115\" ry=\"18\" fill=\"#cfdfb8\"/><use href=\"#tree\" transform=\"translate(31 24) scale(.5)\"/><use href=\"#tree\" transform=\"translate(207 5) scale(.65)\"/><g stroke=\"#214335\" stroke-width=\"2\" stroke-linejoin=\"round\"><path fill=\"#a76e40\" d=\"M25 90l83-24 113 23-95 25-101-15z\"/><path fill=\"#d4985b\" d=\"M25 90l83-24 113 23-95 18z\"/><path fill=\"#f5cf85\" d=\"M50 88l47-59 60 4 38 49-64 15z\"/><path fill=\"#66895b\" d=\"M50 88l47-59 34 68Z\"/><path fill=\"#23483c\" d=\"M72 90l24-46 13 50z\"/><path d=\"M30 59l11-44 118 2 52 32-81 14Z\" fill=\"#fff3cf\"/><path d=\"M30 59v38m181-48v46M130 63v44\"/></g></svg>", "<svg viewBox=\"0 0 240 125\" aria-hidden=\"true\"><circle cx=\"158\" cy=\"43\" r=\"38\" fill=\"#ffdd98\"/><ellipse cx=\"122\" cy=\"101\" rx=\"115\" ry=\"18\" fill=\"#cfdfb8\"/><use href=\"#tree\" transform=\"translate(31 24) scale(.5)\"/><use href=\"#tree\" transform=\"translate(207 5) scale(.65)\"/><g stroke=\"#214335\" stroke-width=\"2\" stroke-linejoin=\"round\"><path d=\"M44 94L94 9l74 11 39 71-71 13Z\" fill=\"#315a48\"/><path fill=\"#f0b56d\" d=\"M44 94L94 9l42 95Z\"/><path fill=\"#173c33\" d=\"M76 97V61l29 4v35z\"/><path fill=\"#fef0be\" d=\"M86 45l7-14 7 15z\"/><path d=\"M102 25l65 7m-56 7l64 6m-56 8l64 6m-56 8l64 6m-56 8l65 5\" stroke=\"#88a17d\"/></g></svg>", "<svg viewBox=\"0 0 240 125\" aria-hidden=\"true\"><circle cx=\"158\" cy=\"43\" r=\"38\" fill=\"#ffdd98\"/><ellipse cx=\"122\" cy=\"101\" rx=\"115\" ry=\"18\" fill=\"#cfdfb8\"/><use href=\"#tree\" transform=\"translate(31 24) scale(.5)\"/><use href=\"#tree\" transform=\"translate(207 5) scale(.65)\"/><g stroke=\"#214335\" stroke-width=\"2\" stroke-linejoin=\"round\"><ellipse cx=\"124\" cy=\"82\" rx=\"94\" ry=\"31\" fill=\"#82c6c2\"/><path d=\"M71 86q12 9 24 0t24 0t24 0t24 0M123 99q12 7 24 0t24 0M145 67V35q0-16 12-7m10 39V35q0-16 12-7m-35 4h22m-22 16h22\" fill=\"none\"/></g></svg>"];function draw(){stopMedia()
-q('.cards').innerHTML=records.map((u,i)=>'<article>'+art[u.category]+'<h3>'+esc(label(i))+'</h3><p>'+esc(en?u.english:u.bm)+' · '+capacity(i)+'</p>'+u.rates.map((r,j)=>'<div>'+[t('Isnin–Khamis','Mon–Thu'),t('Jumaat & Ahad','Fri & Sun'),t('Sabtu & cuti umum','Sat & holidays')][j]+' · RM '+r+'</div>').join('')+'<button data-i="'+i+'">'+t('Pilih','Select')+' →</button></article>').join('')
+q('.cards').innerHTML=records.map((u,i)=>'<article>'+art[u.category]+'<h3>'+esc(label(i))+'</h3><p>'+esc(en?u.english:u.bm)+' · '+capacity(i)+'</p>'+u.rates.map((r,j)=>'<div>'+[t('Isnin–Khamis','Mon–Thu'),t('Jumaat & Ahad','Fri & Sun'),u.category===2?t('Sabtu & cuti Jum–Ahd','Sat & Fri–Sun holidays'):t('Sabtu & cuti umum','Sat & holidays')][j]+' · '+(u.category===2&&j===0?t('Tutup','Closed'):'RM '+r)+'</div>').join('')+'<button data-i="'+i+'">'+t('Pilih','Select')+' →</button></article>').join('')
 decorate()
 }
 q('#lang').onclick=()=>{en=!en;document.documentElement.lang=en?'en':'ms';document.querySelectorAll('[data-en]').forEach(x=>{x.dataset.ms??=x.textContent;x.textContent=en?x.dataset.en:x.dataset.ms});q('#lang').textContent=en?'EN / BM':'BM / EN';draw()}
@@ -379,15 +379,23 @@ function bill(id,start,end){
  const v=quote(id,start,end)
  return v.nights.map(x=>'<div><span>'+new Date(x.d).toLocaleDateString(en?'en-GB':'ms-MY',{timeZone:'UTC',weekday:'long',day:'numeric',month:'short'})+(x.holiday?t(' · cuti umum',' · public holiday'):'')+'</span><span>RM'+x.rm+'</span></div>').join('')+'<div class="sum"><span>'+t('Jumlah','Total')+' · '+v.nights.length+t(' malam',v.nights.length>1?' nights':' night')+'</span><span>RM'+v.total+'</span></div>'
 }
+function tutupChalet(i,start,end){
+ if(records[i].category!==2)return false
+ for(let d=start;d<end;d=shift(d,1)){
+ const w=new Date(d).getUTCDay()
+ if(w>=1&&w<=4)return true
+ }
+ return false
+}
 function basket(){
- const lines=[...picked].map(i=>({i,open:!records[i].busy.some(([x,y])=>x<b.value&&y>a.value),sum:quote(ids[i],a.value,b.value).total}))
+ const lines=[...picked].map(i=>({i,open:!tutupChalet(i,a.value,b.value)&&!records[i].busy.some(([x,y])=>x<b.value&&y>a.value),sum:quote(ids[i],a.value,b.value).total}))
  const limits=[lines.reduce((sum,{i})=>sum+records[i].limit[0],0)]
  return {lines,limits,total:Math.round(lines.reduce((n,l)=>n+l.sum,0)*100)/100}
 }
 function breakdown(edit){
  const {lines,total}=basket()
  if(!lines.length)return t('Tekan Pilih untuk memilih unit.','Press Select to choose a stay.')
- return lines.map(({i,open,sum})=>'<div class="line"><span>'+esc(label(i))+'</span><b>'+(open?'RM '+sum.toFixed(2):t('Penuh','Full'))+'</b>'+(edit?'<button type="button" data-remove="'+i+'" aria-label="'+t('Keluarkan unit ','Remove unit ')+(i+1)+'">×</button>':'')+'</div>').join('')+'<div class="sum line"><b>'+t('Jumlah','Total')+'</b><b>'+(lines.every(l=>l.open)?'RM '+total.toFixed(2):'—')+'</b></div>'
+ return lines.map(({i,open,sum})=>'<div class="line"><span>'+esc(label(i))+'</span><b>'+(open?'RM '+sum.toFixed(2):tutupChalet(i,a.value,b.value)?t('Tutup','Closed'):t('Penuh','Full'))+'</b>'+(edit?'<button type="button" data-remove="'+i+'" aria-label="'+t('Keluarkan unit ','Remove unit ')+(i+1)+'">×</button>':'')+'</div>').join('')+'<div class="sum line"><b>'+t('Jumlah','Total')+'</b><b>'+(lines.every(l=>l.open)?'RM '+total.toFixed(2):'—')+'</b></div>'
 }
 function showBill(){
  if(!choice||!records)return
@@ -477,7 +485,7 @@ function refresh(center=false){
  const n=(Date.parse(b.value)-Date.parse(a.value))/86400000
  const nights=n+t(' malam',n===1?' night':' nights')
  const pool=ids.map((_,i)=>i).filter(i=>cat<0||cat===records[i].category)
- const available=(i,d)=>d<=a.max&&shift(d,n)<=b.max&&!records[i].busy.some(([x,y])=>x<shift(d,n)&&y>d)
+ const available=(i,d)=>d<=a.max&&shift(d,n)<=b.max&&!tutupChalet(i,d,shift(d,n))&&!records[i].busy.some(([x,y])=>x<shift(d,n)&&y>d)
  const price=(i,d)=>quote(ids[i],d,shift(d,n)).total
  const offers=Array.from({length:7},(_,j)=>{let d=shift(first,j),ok=pool.filter(i=>available(i,d));return {d,r:Math.min(...ok.map(i=>price(i,d)))}})
  const low=Math.min(...offers.map(x=>x.r))
@@ -493,7 +501,7 @@ function refresh(center=false){
  const descriptions=records.map(u=>esc(en?u.english:u.bm))
  q('#rows').innerHTML=pool.map(i=>{
  let open=ok.includes(i),selected=picked.has(i)
- return '<div class="unit '+(selected?'sel':!open?'un':'')+'" data-unit="'+i+'">'+art[records[i].category]+'<div class="desc"><h3>'+esc(label(i))+'</h3><p>'+descriptions[i]+' · '+capacity(i)+'</p><span class="tag">● '+(open?t('Tersedia','Available'):t('Tidak tersedia','Unavailable'))+'</span></div><div class="money">'+(open?'RM '+price(i,a.value):'—')+'<span>'+nights+'</span></div><button aria-pressed="'+selected+'" '+(open?'':'disabled')+' class="'+(selected?'primary':'')+'">'+(selected&&open?t('✓ Dipilih','✓ Selected'):open?(picked.size?'+':t('Pilih','Select')):t('Penuh','Full'))+'</button></div>'
+ return '<div class="unit '+(selected?'sel':!open?'un':'')+'" data-unit="'+i+'">'+art[records[i].category]+'<div class="desc"><h3>'+esc(label(i))+'</h3><p>'+descriptions[i]+' · '+capacity(i)+'</p><span class="tag">● '+(open?t('Tersedia','Available'):tutupChalet(i,a.value,b.value)?t('Tutup Isnin–Khamis','Closed Mon–Thu'):t('Tidak tersedia','Unavailable'))+'</span></div><div class="money">'+(open?'RM '+price(i,a.value):'—')+'<span>'+nights+'</span></div><button aria-pressed="'+selected+'" '+(open?'':'disabled')+' class="'+(selected?'primary':'')+'">'+(selected&&open?t('✓ Dipilih','✓ Selected'):open?(picked.size?'+':t('Pilih','Select')):tutupChalet(i,a.value,b.value)?t('Tutup','Closed'):t('Penuh','Full'))+'</button></div>'
  }).join('')
  q('#rows').querySelectorAll('button').forEach(btn=>{if(btn.textContent==='+'){btn.setAttribute('aria-label',t('Tambah ','Add ')+label(+btn.closest('.unit').dataset.unit));btn.style.cssText='font-size:22px;padding:5px;min-height:44px'}})
  q('#tripInfo').innerHTML='<hr><div class="line">'+t('Masuk','Check-in')+'<b>'+fmt(a.value)+' · 2 PM</b></div><div class="line">'+t('Keluar','Check-out')+'<b>'+fmt(b.value)+' · 12 PM</b></div><hr>'+'<p>'+nights+' · '+picked.size+t(' unit dipilih',' selected')+'</p>'+breakdown(true)
@@ -501,6 +509,7 @@ function refresh(center=false){
  q('#proceed').disabled=live.holdMinutes!==15||!live.open||!picked.size||blocked
  q('#tip').textContent=t('Pilih satu atau beberapa penginapan untuk tarikh yang sama. Harga di atas ialah harga terendah bagi satu unit.','Choose one or more stays for the same dates. Prices above are the lowest for one unit.')
  if(blocked)q('#tip').textContent=t('Ada unit pilihan yang penuh. Tukar tarikh atau keluarkan unit itu daripada ringkasan.','Selected stay unavailable. Change dates or remove it from the summary.')
+ if([...picked].some(i=>tutupChalet(i,a.value,b.value))||cat===2)q('#tip').textContent=t('Chalet dibuka untuk malam Jumaat, Sabtu dan Ahad sahaja. Daftar keluar Isnin dibenarkan.','Chalets are open Friday, Saturday and Sunday nights only. Monday checkout is allowed.')
  q('#count').textContent+=' · '+picked.size+t(' dipilih',' selected')
 
 }
@@ -801,14 +810,14 @@ function unitInfo(i){
  const u=records[j]
  const open=true
  const detail=publishedInfo(u)[en?1:0]
- const days=[t('Isnin–Khamis','Mon–Thu'),t('Jumaat & Ahad','Fri & Sun'),t('Sabtu & cuti umum','Sat & public holidays')]
- if(u.rates[0]===u.rates[1]){days[0]=t('Ahad–Jumaat','Sun–Fri');days[1]=''}
+ const days=[t('Isnin–Khamis','Mon–Thu'),t('Jumaat & Ahad','Fri & Sun'),u.category===2?t('Sabtu & cuti Jum–Ahd','Sat & Fri–Sun holidays'):t('Sabtu & cuti umum','Sat & public holidays')]
+ if(u.category!==2&&u.rates[0]===u.rates[1]){days[0]=t('Ahad–Jumaat','Sun–Fri');days[1]=''}
  const card=document.createElement('div')
  card.className='stayInfo'
  card.innerHTML=`
  <div class="pics"></div><div class="inside"><b>${esc(detail.title || (en?u.english:u.bm))}</b><br>${capacity(j)}
  <h4>${t('Kadar semalam mengikut hari','Nightly rates')}</h4>
- ${days.map((d,k)=>d?`<div class="rowI">${d}<b>RM ${u.rates[k]}</b></div>`:'').join('')}
+ ${days.map((d,k)=>d?`<div class="rowI">${d}<b>${u.category===2&&k===0?t('Tutup','Closed'):'RM '+u.rates[k]}</b></div>`:'').join('')}
  <div class="longInfo">${esc(detail.body.trim()).replace(/^\s*[*-]\s*/gm,"• ")}</div></div>
  ${open?`<button class="chooseI"><svg aria-hidden="true" width="44" height="36" viewBox="0 0 44 36" fill="none" stroke="#ffda95" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="9" r="4" fill="#ffda95"/><path d="M2 30h40M10 30l13-22M32 30 19 8M16 30l5-10 5 10M7 30v-6H2l4-7H4l4-9 4 9h-2l3 6M37 30v-5h-4l4-10 5 10h-5"/></svg><span>${picked.has(j)?t('Teruskan dengan','Continue with'):t('Pilih','Select')} <strong>${esc(label(j))}</strong></span><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>`:''}`
  viewer.querySelector('.pairs').append(card)
@@ -825,7 +834,7 @@ function openTour(i,story){
  const u=records[i]
  viewer.className=story?'story':''
  viewer.className=story?'story':'photos'
- viewer.innerHTML='<div class=viewerTop><b>'+esc(label(i))+'</b><button id="exitView" aria-label="Close">✕</button></div>'+(story?'<progress max="1" value="0"></progress>':'')+'<div id=gallery></div><div class=gControls><b>'+t('Dari','From')+' RM '+Math.min(...u.rates)+t(' / malam',' / night')+'</b><button class=pick>'+t('Pilih','Select')+' →</button></div>'
+ viewer.innerHTML='<div class=viewerTop><b>'+esc(label(i))+'</b><button id="exitView" aria-label="Close">✕</button></div>'+(story?'<progress max="1" value="0"></progress>':'')+'<div id=gallery></div><div class=gControls><b>'+t('Dari','From')+' RM '+Math.min(...u.rates.slice(u.category===2?1:0))+t(' / malam',' / night')+'</b><button class=pick>'+t('Pilih','Select')+' →</button></div>'
  viewer.showModal();viewer.scrollTop=0;preview(q('#gallery'),i,story?'story':'detail')
  q('#exitView').onclick=()=>viewer.close()
  viewer.querySelector('.pick').onclick=()=>{viewer.close();picked.add(i);cat=-1;location.hash='booking'}
