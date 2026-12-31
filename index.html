@@ -331,12 +331,12 @@ function storyBackdrop(v){
 .trail b{color:#16573a;border-bottom:3px solid #238156;padding:10px 0}
 #checkout #returnStep{background:#edf4ed;color:#174735;padding:10px 16px;margin-bottom:16px}
 #order #nextStep{margin-top:10px}#checkout #guestLine{overflow-wrap:anywhere}
-</style><div class="box" id="checkout" hidden><div class="trail" id="trail"></div><button id="returnStep" data-en="← Back">← Kembali</button><form id="order" autocomplete="off"><small data-en="TLV">TLV</small><h3 id="stageTitle"></h3><b id="summary"></b><div id="bill" class="price"></div><div id="customer"><div class="fields"><label><span data-en="Full name *">Nama penuh *</span><input name="name" required maxlength="160"></label><label><span data-en="Email *">Emel *</span><input name="email" required type=email maxlength="160"></label><label><span data-en="Phone *">No. telefon *</span><input name="phone" type=tel required maxlength="30"></label><label><span data-en="Total guests *">Jumlah tetamu (pax) *</span><input name="pax" required type="number" min="1" value="1"></label><label><span data-en="Tent type / setup">Jenis khemah / setup</span><input name="setup" maxlength=160></label></div><p id="limits"></p><button id="nextStep" type="submit" data-en="Continue to payment →">Teruskan ke bayaran →</button></div><div id="payment"><p id="guestLine"></p><aside id="transfer">
+#transfer[hidden]{display:none!important}</style><div class="box" id="checkout" hidden><div class="trail" id="trail"></div><button id="returnStep" data-en="← Back">← Kembali</button><form id="order" autocomplete="off"><small data-en="TLV">TLV</small><h3 id="stageTitle"></h3><b id="summary"></b><div id="bill" class="price"></div><div id="customer"><div class="fields"><label><span data-en="Full name *">Nama penuh *</span><input name="name" required maxlength="160"></label><label><span data-en="Email *">Emel *</span><input name="email" required type=email maxlength="160"></label><label><span data-en="Phone *">No. telefon *</span><input name="phone" type=tel required maxlength="30"></label><label><span data-en="Total guests *">Jumlah tetamu (pax) *</span><input name="pax" required type="number" min="1" value="1"></label><label><span data-en="Tent type / setup">Jenis khemah / setup</span><input name="setup" maxlength=160></label></div><p id="limits"></p><button id="nextStep" type="submit" data-en="Hold for 15 min & pay →">Kunci 15 minit & bayar →</button></div><div id="payment"><p id="guestLine"></p><div id="hold9" style="border-radius:18px;padding:20px;margin:16px 0;text-align:center"><b id="notice9"></b><strong id="time9" role="timer" style="display:block;font:700 36px/1.5 system-ui;font-variant-numeric:tabular-nums"></strong><a id="help9" target="_blank" rel="noopener">WhatsApp TLV ↗</a></div><aside id="transfer">
 <div class="due"><span data-en="Full payment">Bayaran penuh</span><b id="totalBank"></b></div>
 
 <div class="account"><b>Maybank</b><div class="acctline"><span id="number"></span><button id="copyBank" type="button" data-en="Copy number">Salin nombor</button></div>
 <div class="holder">AKU DAN ISTANBUL TRAVEL AND TOURS SDN BHD</div><span role="status" id="copyStatus"></span></div>
-<p data-en="Bank transfer only. Check the recipient and amount before paying. Upload your receipt for admin review. Dates are held only after submission succeeds.">Pindahan bank sahaja. Semak nama penerima dan jumlah sebelum membayar. Muat naik resit untuk semakan admin. Tarikh hanya dikunci selepas tempahan berjaya dihantar.</p>
+<p data-en="Bank transfer only. Check the recipient and amount before paying. Upload your receipt for admin review. Submit your receipt before time runs out. Keep this page open.">Pindahan bank sahaja. Semak nama penerima dan jumlah sebelum membayar. Muat naik resit untuk semakan admin. Hantar resit sebelum masa tamat. Jangan tutup atau muat semula halaman ini.</p>
 </aside><input name="amount" type="hidden"><label><span data-en="Payment receipt *">Resit bayaran *</span><input name="file" type=file accept="image/jpeg,image/png,image/webp,application/pdf" required></label><p>JPG, PNG, WEBP, PDF · 4 MB</p><button id="sendBooking" data-en="Submit receipt →">Hantar resit →</button></div></form><b id="response" role="status"></b></div></div>
 
 <script>
@@ -478,7 +478,7 @@ function refresh(center=false){
  q('#rows').querySelectorAll('button').forEach(btn=>{if(btn.textContent==='+'){btn.setAttribute('aria-label',t('Tambah ','Add ')+label(+btn.closest('.unit').dataset.unit));btn.style.cssText='font-size:22px;padding:5px;min-height:44px'}})
  q('#tripInfo').innerHTML='<hr><div class="line">'+t('Masuk','Check-in')+'<b>'+fmt(a.value)+' · 2 PM</b></div><div class="line">'+t('Keluar','Check-out')+'<b>'+fmt(b.value)+' · 12 PM</b></div><hr>'+'<p>'+nights+' · '+picked.size+t(' unit dipilih',' selected')+'</p>'+breakdown(true)
  const blocked=[...picked].some(i=>!available(i,a.value))
- q('#proceed').disabled=!live.open||!live.bank||!picked.size||blocked
+ q('#proceed').disabled=live.holdMinutes!==15||!live.open||!picked.size||blocked
  q('#tip').textContent=t('Pilih satu atau beberapa penginapan untuk tarikh yang sama. Harga di atas ialah harga terendah bagi satu unit.','Choose one or more stays for the same dates. Prices above are the lowest for one unit.')
  if(blocked)q('#tip').textContent=t('Ada unit pilihan yang penuh. Tukar tarikh atau keluarkan unit itu daripada ringkasan.','Selected stay unavailable. Change dates or remove it from the summary.')
  q('#count').textContent+=' · '+picked.size+t(' dipilih',' selected')
@@ -584,7 +584,21 @@ function renderStage(n,scroll){
  window.scrollTo({top:0,behavior:'instant'})
  }
 }
-q('#returnStep').onclick=()=>step(current-1)
+q('#returnStep').onclick=()=>{if(!sending)step(current-1)}
+let deadline=0,clock9,ticket
+function tick9(){
+ const seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000))
+ const inactive=seconds===0
+ q('#time9').textContent=[Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
+ q('#hold9').style.background=seconds<=120?'#ffe6cf':'#e5f2e8'
+ q('#notice9').textContent=(inactive?t('Masa tamat. Jangan buat bayaran. Jika sudah bayar, hubungi admin dengan rujukan ','Time expired. Do not pay. If paid, contact us with reference '):t('Penginapan dikunci sementara · ','Your stay is on hold · '))+ticket.id.slice(0,12)
+ q('#transfer').hidden=inactive
+ q('#sendBooking').disabled=inactive||sending
+ q('#help9').hidden=!live.wa
+ if(live.wa)q('#help9').href='https://wa.me/'+live.wa
+ if(inactive){q('#number').textContent='';clearInterval(clock9)}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&deadline)tick9()})
 form.onsubmit=async ev=>{
  ev.preventDefault()
  if(sending)return
@@ -597,28 +611,43 @@ form.onsubmit=async ev=>{
  if(!/^(\+?60|0)1([15]\d{8}|[02-46-9]\d{7})$/.test(phone)&&!/^\+(?!60)[1-9]\d{7,14}$/.test(phone)){out.textContent=t('Semak nombor telefon.','Check phone number.');return}
  if(!/^[a-z0-9_%+-]+(\.[a-z0-9_%+-]+)*@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(values.email)){out.textContent=t('Semak emel.','Check email.');return}
  sending=true
- q('#nextStep').disabled=true
+ q('#customer').inert=true;q('#nextStep').disabled=true
  out.textContent=t('Menyemak kekosongan…','Checking availability…')
  const before=choice
  try{
- const fresh=await readLive(true)
+ const params={units:choice.units,start:choice.start,end:choice.end,amount:choice.total,pax:Number(values.pax),name:values.name,email:values.email,phone:values.phone,setup:values.setup}
+ const key=JSON.stringify(params)
+ if(ticket?.key!==key){
+  const id='TLV-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('').toUpperCase()
+  ticket={key,id}
+ }
+ const id=ticket.id
+ choice.id=id
+ const sent=Date.now()
+ const res=await request10(api,{method:'POST',body:JSON.stringify({...params,id,action:'hold'})},45000)
  if(current!==2||choice!==before||location.hash!=='#booking')return
- if(!fresh.open||!fresh.bank){out.textContent=t('Tempahan ditutup.','Bookings closed.');return}
- if(choice.start<fresh.today||fresh.bank!==live.bank||JSON.stringify(fresh.holidays)!==JSON.stringify(holidays)||choice.units.some(id=>{
- const u=fresh.units.find(x=>x.id===id),old=records.find(x=>x.id===id)
- return !u||u.name!==old.name||u.limit[0]!==old.limit[0]||String(u.rates)!==String(old.rates)||u.busy.some(([x,y])=>x<choice.end&&y>choice.start)
- })){out.textContent=t('Harga atau kekosongan berubah. Muat semula halaman sebelum membayar.','Rates or availability changed. Reload before paying.');return}
- q('#number').textContent=fresh.bank
+ if(res.error){
+ const reasons={busy:['Unit sudah diambil. Pilih unit atau tarikh lain.','Stay taken. Choose another stay or date.'],active:['Kunci masih aktif. Gunakan butiran asal atau tunggu sehingga 15 minit.','Hold active. Use the original details or wait up to 15 minutes.'],used:['Tempahan telah diterima. Jangan bayar semula.','Already received. Do not pay again.'],closed:['Tempahan ditutup.','Bookings closed.'],limit:['Had permohonan dicapai. Cuba kemudian.','Request limit reached. Try later.'],price:['Harga berubah. Muat semula halaman.','Rates changed. Reload this page.'],capacity:['Semak jumlah tetamu.','Check guest count.'],dates:['Semak tarikh pilihan.','Check dates.'],changed:['Maklumat berubah. Hubungi admin.','Details changed. Contact admin.']}
+ out.textContent=t(...(reasons[res.error]||['Kunci gagal. Jangan bayar. Cuba semula.','Hold failed. Do not pay. Retry.']))
+ if(res.error==='busy')readLive(true).then(d=>{for(const u of records)u.busy=d.units.find(x=>x.id===u.id)?.busy||[[a.min,b.max]];refresh()}).catch(()=>{})
+ return
+ }
+ if(res.id!==id||!res.bank||!Number.isFinite(res.until-res.now)||!(res.until>res.now))throw Error()
+ deadline=sent+Math.min(900000,res.until-res.now)
+ clearInterval(clock9)
+ q('#number').textContent=res.bank
+ tick9()
+ clock9=setInterval(tick9,500)
  step(3)
  }catch{out.textContent=t('Semakan gagal. Cuba lagi.','Check failed. Try again.')}
- finally{sending=false;q('#nextStep').disabled=current!==2}
+ finally{sending=false;if(deadline)tick9();q('#customer').inert=false;q('#nextStep').disabled=current!==2}
  return
  }
  if(!file.size||file.size>4194304||!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type)){out.textContent=t('Semak format resit dan saiz maksimum 4 MB.','Check file type and 4 MB limit.');return}
  const pax=Number(values.pax)
  if(pax>basket().limits[0]){out.textContent=t('Jumlah tetamu melebihi kapasiti.','Too many guests.');return}
 
- if(current!==3||!choice)return
+ if(current!==3||!choice||!deadline||Date.now()>=deadline)return
  sending=true
  q('#sendBooking').disabled=true
  q('#returnStep').disabled=true
@@ -630,17 +659,17 @@ form.onsubmit=async ev=>{
  const payload={...values,...choice,amount:choice.total,id,pax,file:data}
  const result=await request10(api,{method:'POST',body:JSON.stringify(payload)},65000)
  if(result.id===id&&result.received===true){
- form.reset();form.hidden=true;q('#returnStep').hidden=true
+ clearInterval(clock9);deadline=0;ticket=null;form.reset();form.hidden=true;q('#returnStep').hidden=true
  out.textContent=t('Diterima. Menunggu pengesahan admin. Simpan rujukan ','Received. Pending admin confirmation. Save reference ')+ref
  const restart=document.createElement('button');restart.textContent=t('Laman utama','Home');restart.onclick=()=>location.replace(location.href.split('#')[0]+'?home='+Date.now());out.after(restart)
  q('#switch').disabled=true
  }else{
- const errors={busy:['Tarikh penuh','Dates unavailable'],capacity:['Semak jumlah pax','Check guest count'],price:['Harga berubah','Price changed'],closed:['Tempahan ditutup','Bookings closed'],dates:['Semak tarikh','Check dates'],input:['Semak maklumat','Check details'],file:['Semak fail resit','Check receipt file'],limit:['Had permohonan dicapai','Request limit reached']}
+ const errors={expired:['Masa tamat','Hold expired'],changed:['Maklumat berubah','Details changed'],busy:['Tarikh penuh','Dates unavailable'],capacity:['Semak jumlah pax','Check guest count'],price:['Harga berubah','Price changed'],closed:['Tempahan ditutup','Bookings closed'],dates:['Semak tarikh','Check dates'],input:['Semak maklumat','Check details'],file:['Semak fail resit','Check receipt file'],limit:['Had permohonan dicapai','Request limit reached']}
  if(!Object.hasOwn(errors,result.error))throw Error()
  out.textContent=t(...errors[result.error])+t('. Jika sudah bayar, jangan bayar lagi. Hubungi admin. ','. If paid, do not pay again. Contact admin. ')+ref
  }
  }catch{out.textContent=t('Status belum pasti. Jangan bayar semula. Hubungi admin dengan rujukan ','Status unknown. Do not pay again. Contact admin with reference ')+ref}
- finally{sending=false;q('#sendBooking').disabled=false;q('#returnStep').disabled=false}
+ finally{sending=false;if(deadline)tick9();q('#returnStep').disabled=false}
  if(live.wa){const link=document.createElement('a');link.href='https://wa.me/'+live.wa;link.target='_blank';link.textContent=' · WhatsApp';out.append(link)}
 
  out.scrollIntoView({block:'nearest'})
@@ -819,7 +848,7 @@ async function startCatalog(){
  const contact=q('footer a')
  if(d.wa){contact.href='https://wa.me/'+d.wa;contact.textContent='WhatsApp · +'+d.wa}else contact.hidden=true
  const msg=q('#loading7')
- msg.hidden=!!(d.open&&d.bank)
+ msg.hidden=!!(d.open&&d.holdMinutes===15)
  msg.textContent='Tempahan dalam talian ditutup.';msg.dataset.en='Online bookings closed.'
  q('#home').inert=false
  draw();route()
