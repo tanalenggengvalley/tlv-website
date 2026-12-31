@@ -117,7 +117,7 @@ h1{font-size:clamp(54px,7.25vw,110px);line-height:.94}
 #units .cards article{background:#fffdf6;border:0;border-radius:19px;overflow:hidden;padding:14px;display:flex;flex-direction:column}
 #units .cards article h3{margin-top:16px;font-size:25px}
 #units .cards article p{min-height:42px;margin:0 0 8px}
-#units .cards article div{display:flex;justify-content:space-between;padding:7px 0;font-size:14px}
+#units .cards article div:not(.album12,.rail12){display:flex;justify-content:space-between;padding:7px 0;font-size:14px}
 .actions{justify-content:space-between;padding-top:16px;margin-top:auto}
 .actions .view{border:1px solid #acc2b3}
 .media{display:block;position:relative;isolation:isolate;overflow:hidden;border-radius:14px;aspect-ratio:1.65;background:#f3ebd6;touch-action:pan-y;cursor:pointer;margin:0}
@@ -210,6 +210,30 @@ body:has(#viewer[open]){overflow:hidden}
 #received10 button:focus-visible{outline:3px solid #e5ae52;outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){#received10[open]{animation:land10 .32s ease-out}@keyframes land10{from{opacity:0;transform:translateY(14px)}}}
 </style>
+<style>
+#viewer.details{width:min(94vw,540px);padding:clamp(16px,3vw,26px)}
+#viewer.details .stayInfo{display:flex;flex-direction:column;gap:14px}
+#viewer.details .inside{font:15px/1.52 Arial;padding:18px}
+.album12{position:relative;display:block;isolation:isolate;overflow:hidden;background:#eeeadd;color:white}
+#units .cards article{min-width:0}
+#units .cards article .album12{padding:0;border:0;display:block;margin:-14px -14px 0;aspect-ratio:1.43;flex:none;cursor:zoom-in}
+.album12 .rail12{padding:0;border:0;display:flex;position:absolute;inset:0;scroll-snap-type:x mandatory;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.rail12::-webkit-scrollbar{display:none}
+.album12 .rail12 img{display:block;flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center;scroll-snap-stop:always;max-width:none;border-radius:0}
+.album12 button,#units .album12 button{position:absolute;top:50%;transform:translateY(-50%);margin:0;display:grid;place-items:center;border:none;width:36px;height:36px;padding:0;border-radius:50%;background:#fffdf5eb;color:#143e31;box-shadow:0 1px 5px #132e2330;cursor:pointer}
+.album12 button:hover,#units .album12 button:hover{background:white}
+.album12 button:first-of-type{left:9px}.album12 button:last-of-type{right:9px}
+.album12 button:before{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(135deg);margin-left:3px}
+.album12 button:last-of-type:before{transform:rotate(-45deg);margin:0 3px 0 0}
+.album12 output{position:absolute;bottom:10px;right:12px;background:#112d26cc;border-radius:24px;padding:4px 10px;font:600 12px Arial;pointer-events:none}
+#zoom12{background:#102c25;color:#fffdf5;border:none;width:min(96vw,890px);padding:0;border-radius:20px;overflow:hidden}
+#zoom12::backdrop{background:#0b211dd9}
+#zoom12 .album12{height:72vh;height:72dvh;background:#102c25}
+#zoom12 .rail12 img{object-fit:contain}
+#zoom12 .cap12{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;font:600 18px system-ui}
+#zoom12 .cap12 button{background:#fffdf5;color:#143e31;border:0;border-radius:50%;width:36px;height:36px;padding:0;cursor:pointer;font-size:21px}
+</style>
+<dialog id="zoom12" aria-labelledby="cap12"><div class="cap12"><b id="cap12"></b><button type="button">×</button></div></dialog>
 <dialog id="received10" aria-labelledby="title10" aria-describedby="body10 ref10">
 <svg viewBox="0 0 420 125" aria-hidden="true"><rect width="420" height="125" fill="#e6eddb"/><circle cx="210" cy="65" r="44" fill="#ffda91"/><path fill="#a6bea0" d="M0 12Q87 16 209 110Q353 13 420 35V125H0"/><path fill="#537e67" d="M0 46Q103 42 201 111Q303 46 420 20V125H0"/><g fill="#1c503f"><path id="tree10" d="M44 20L26 56H34L16 87H40V106H48V87H72L54 56H62Z"/><use href="#tree10" x="329" y="3"/><use href="#tree10" transform="translate(57 50) scale(.6)"/><use href="#tree10" transform="translate(305 49) scale(.6)"/><path d="M0 79Q210 135 420 74V125H0"/></g><path fill="#fffcf4" d="M0 94Q210 144 420 94V125H0"/><circle cx="210" cy="65" r="30" fill="#164934"/><path d="M197 65l9 9 17-19" stroke="#fff9e8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
 <div class="inside10"><small>Tana Lenggeng Valley</small><h2 id="title10" data-en="Receipt received">Resit diterima</h2>
@@ -351,7 +375,7 @@ function storyBackdrop(v){
 .trail b{color:#16573a;border-bottom:3px solid #238156;padding:10px 0}
 #checkout #returnStep{background:#edf4ed;color:#174735;padding:10px 16px;margin-bottom:16px}
 #order #nextStep{margin-top:10px}#checkout #guestLine{overflow-wrap:anywhere}
-#transfer[hidden]{display:none!important}</style><div class="box" id="checkout" hidden><div class="trail" id="trail"></div><button id="returnStep" data-en="← Back">← Kembali</button><form id="order" autocomplete="off"><small data-en="TLV">TLV</small><h3 id="stageTitle"></h3><b id="summary"></b><div id="bill" class="price"></div><div id="customer"><div class="fields"><label><span data-en="Full name *">Nama penuh *</span><input name="name" required maxlength="160"></label><label><span data-en="Email *">Emel *</span><input name="email" required type=email maxlength="160"></label><label><span data-en="Phone *">No. telefon *</span><input name="phone" type=tel required maxlength="30"></label><label><span data-en="Total guests *">Jumlah tetamu (pax) *</span><input name="pax" required type="number" min="1" value="1"></label><label><span data-en="Tent type / setup">Jenis khemah / setup</span><input name="setup" maxlength=160></label></div><p id="limits"></p><button id="nextStep" type="submit" data-en="Payment">Bayaran</button></div><div id="payment"><p id="guestLine"></p><div id="hold9" style="border-radius:18px;padding:20px;margin:16px 0;text-align:center"><b id="notice9"></b><strong id="time9" role="timer" style="display:block;font:700 36px/1.5 system-ui;font-variant-numeric:tabular-nums"></strong><a id="help9" target="_blank" rel="noopener">WhatsApp TLV ↗</a></div><aside id="transfer">
+#transfer[hidden]{display:none!important}</style><div class="box" id="checkout" hidden><div class="trail" id="trail"></div><button id="returnStep" data-en="← Back">← Kembali</button><form id="order" autocomplete="off"><small data-en="TLV">TLV</small><h3 id="stageTitle"></h3><b id="summary"></b><div id="bill" class="price"></div><div id="customer"><div class="fields"><label><span data-en="Full name *">Nama penuh *</span><input name="name" required maxlength="160"></label><label><span data-en="Email *">Emel *</span><input name="email" required type=email maxlength="160"></label><label><span data-en="Phone *">No. telefon *</span><input name="phone" type=tel required maxlength="30"></label><label><span data-en="Total guests *">Jumlah tetamu (pax) *</span><input name="pax" required type="number" min="1" value="1"></label><label><span data-en="Tent type / setup">Jenis khemah / setup</span><input name="setup" maxlength=160></label></div><div style="height:16px" aria-hidden="true"></div><button id="nextStep" type="submit" data-en="Payment">Bayaran</button></div><div id="payment"><p id="guestLine"></p><div id="hold9" style="border-radius:18px;padding:20px;margin:16px 0;text-align:center"><b id="notice9"></b><strong id="time9" role="timer" style="display:block;font:700 36px/1.5 system-ui;font-variant-numeric:tabular-nums"></strong><a id="help9" target="_blank" rel="noopener">WhatsApp TLV ↗</a></div><aside id="transfer">
 <div class="due"><span data-en="Full payment">Bayaran penuh</span><b id="totalBank"></b></div>
 
 <div class="account"><b>Maybank</b><div class="acctline"><span id="number"></span><button id="copyBank" type="button" data-en="Copy number">Salin nombor</button></div>
@@ -413,7 +437,6 @@ function showBill(){
  if(!choice||!records)return
  q('#summary').textContent=picked.size+' unit · '+choice.start.split('-').reverse().join('/')+' → '+choice.end.split('-').reverse().join('/')
  const [max]=basket().limits
- q('#limits').textContent=t('Maksimum '+max+' orang untuk semua unit pilihan.','Maximum '+max+' guests across selected units.')
  q('#bill').innerHTML=breakdown(false)
 }
 function katalogUnitTLV_(rows){
@@ -827,15 +850,12 @@ function unitInfo(i){
  const card=document.createElement('div')
  card.className='stayInfo'
  card.innerHTML=`
- <div class="pics"></div><div class="inside"><b>${esc(detail.title || (en?u.english:u.bm))}</b><br>${capacity(j)}
+ <div class="inside"><b>${esc(detail.title || (en?u.english:u.bm))}</b><br>${capacity(j)}
  <h4>${t('Kadar semalam mengikut hari','Nightly rates')}</h4>
  ${dayText(u)?'<p><b>'+dayText(u)+'</b></p>':''}${days.map((d,k)=>d?`<div class="rowI">${d}<b>RM ${u.rates[k]}</b></div>`:'').join('')}
  <div class="longInfo">${esc(detail.body.trim()).replace(/^\s*[*-]\s*/gm,"• ")}</div></div>
  ${open?`<button class="chooseI"><svg aria-hidden="true" width="44" height="36" viewBox="0 0 44 36" fill="none" stroke="#ffda95" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="9" r="4" fill="#ffda95"/><path d="M2 30h40M10 30l13-22M32 30 19 8M16 30l5-10 5 10M7 30v-6H2l4-7H4l4-9 4 9h-2l3 6M37 30v-5h-4l4-10 5 10h-5"/></svg><span>${picked.has(j)?t('Teruskan dengan','Continue with'):t('Pilih','Select')} <strong>${esc(label(j))}</strong></span><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>`:''}`
  viewer.querySelector('.pairs').append(card)
- const pics=card.querySelector('.pics')
- if(clipsByUnit.get(u.id)?.some(f=>!f.video))preview(pics,j,'detail')
- else pics.innerHTML=art[u.category]
  if(open)card.querySelector('.chooseI').onclick=()=>{picked.add(j);go()}
  }
  viewer.showModal();viewer.scrollTop=0
@@ -856,6 +876,42 @@ viewer.onkeydown=e=>{if(e.key==='ArrowRight')viewer.querySelector('.r')?.click()
 const draft=new Map()
 let currentUnit=0
 const key=i=>records[i].id
+function album12(i,photos,full=false,initial=0){
+ const box=document.createElement('div'),rail=document.createElement('div'),counter=document.createElement('output')
+ box.className='album12';rail.className='rail12';box.append(rail)
+ rail.tabIndex=0;rail.setAttribute('role','group');rail.setAttribute('aria-label',label(i)+' · '+t('Gambar','Photos'))
+ const n=photos.length
+ let pos=initial
+ const slides=photos.map((f,j)=>{
+ const img=new Image();img.alt=label(i)+' · '+(j+1)+' / '+n;img.loading='lazy';img.draggable=false
+ img.onerror=()=>{img.onerror=()=>{img.onerror=null;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art[records[i].category].replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))};img.src=f.url}
+ img.src=f.url.replace('/upload/',full?'/upload/c_limit,w_1440,h_1440,q_auto,f_auto/':'/upload/c_limit,w_800,h_900,q_auto,f_auto/')
+ rail.append(img);return img
+ })
+ function paint(){counter.textContent=(pos+1)+' / '+n}
+ function move(by){pos=(pos+by+n)%n;paint();rail.scrollTo({left:pos*rail.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
+ rail.onscroll=()=>{if(rail.clientWidth){pos=Math.max(0,Math.min(n-1,Math.round(rail.scrollLeft/rail.clientWidth)));paint()}}
+ if(n>1){
+ for(const by of [-1,1]){
+ const b=document.createElement('button');b.type='button'
+ b.setAttribute('aria-label',(by<0?t('Gambar sebelumnya','Previous photo'):t('Gambar seterusnya','Next photo'))+' · '+label(i))
+ b.onclick=()=>move(by);box.append(b)
+ }
+ paint();box.append(counter)
+ }
+ function zoom(){
+ if(full)return
+ const z=q('#zoom12');q('#cap12').textContent=label(i)
+ const close=z.querySelector('button');close.setAttribute('aria-label',t('Tutup','Close'));close.onclick=()=>z.close()
+ const big=album12(i,photos,true,pos)
+ z.append(big);z.showModal()
+ const inner=big.querySelector('.rail12');inner.scrollLeft=pos*inner.clientWidth;inner.focus()
+ z.onclose=()=>{if(inner.clientWidth)rail.scrollLeft=Math.round(inner.scrollLeft/inner.clientWidth)*rail.clientWidth;big.remove()}
+ }
+ box.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}else if(e.target===rail&&e.key==='Enter')zoom()}
+ rail.onclick=zoom
+ return box
+}
 function decorate(){
  q('.cards').querySelectorAll('article').forEach((card,i)=>{
  const files=clipsByUnit.get(key(i))||[],videos=files.filter(x=>x.video)
@@ -866,7 +922,9 @@ function decorate(){
  const btn=document.createElement('button');btn.className='view';btn.textContent=story?'Videos':'Info';if(story)btn.classList.add('stories');btn.onclick=()=>openTour(i,story);actions.append(btn)
  }
  actions.append(pickBtn)
- card.onclick=e=>{if(!e.target.closest("button"))unitInfo(i)}
+ const photos=files.filter(x=>!x.video)
+ if(photos.length)card.firstElementChild.replaceWith(album12(i,photos))
+ card.onclick=e=>{if(!e.target.closest("button,.album12"))unitInfo(i)}
  card.querySelector(".view").setAttribute("aria-label","Info "+label(i))
  })
 }
