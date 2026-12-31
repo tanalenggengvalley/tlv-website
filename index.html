@@ -196,6 +196,26 @@ body:has(#viewer[open]){overflow:hidden}
 .longInfo{white-space:pre-line;overflow-wrap:anywhere;line-height:1.55;margin-top:14px}
 .longInfo:empty{display:none}.details .inside{overflow-wrap:anywhere;min-width:0}
 </style>
+<style>
+#received10{width:min(416px,92vw);border:0;border-radius:25px;padding:0;text-align:center;background:#fffcf4;color:#153f32;box-shadow:0 20px 90px #09272055;max-height:95dvh;overflow:auto}
+#received10::backdrop{background:#0c2824b8;backdrop-filter:blur(5px)}
+#received10 svg{width:100%;display:block}
+#received10 .inside10{padding:10px 26px 26px}
+#received10 h2{font:normal clamp(31px,7vw,39px)/1.15 Italiana,Georgia;margin:9px 0 13px}
+#received10 p{font:15px/1.5 Arial;color:#395b50;margin:0 auto 18px;max-width:320px}
+#received10 small{font:700 10px Arial;letter-spacing:2px}
+#received10 .ref10{padding:14px;background:#edf2e9;border-radius:14px}
+#received10 strong{display:block;letter-spacing:1px;font:700 21px/1.6 system-ui}
+#received10 button{width:100%;background:#184b39;color:white;border:none;border-radius:40px;padding:15px;margin:18px 0 0;font:600 15px Arial;cursor:pointer}
+#received10 button:focus-visible{outline:3px solid #e5ae52;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){#received10[open]{animation:land10 .32s ease-out}@keyframes land10{from{opacity:0;transform:translateY(14px)}}}
+</style>
+<dialog id="received10" aria-labelledby="title10" aria-describedby="body10 ref10">
+<svg viewBox="0 0 420 125" aria-hidden="true"><rect width="420" height="125" fill="#e6eddb"/><circle cx="210" cy="65" r="44" fill="#ffda91"/><path fill="#a6bea0" d="M0 12Q87 16 209 110Q353 13 420 35V125H0"/><path fill="#537e67" d="M0 46Q103 42 201 111Q303 46 420 20V125H0"/><g fill="#1c503f"><path id="tree10" d="M44 20L26 56H34L16 87H40V106H48V87H72L54 56H62Z"/><use href="#tree10" x="329" y="3"/><use href="#tree10" transform="translate(57 50) scale(.6)"/><use href="#tree10" transform="translate(305 49) scale(.6)"/><path d="M0 79Q210 135 420 74V125H0"/></g><path fill="#fffcf4" d="M0 94Q210 144 420 94V125H0"/><circle cx="210" cy="65" r="30" fill="#164934"/><path d="M197 65l9 9 17-19" stroke="#fff9e8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+<div class="inside10"><small>Tana Lenggeng Valley</small><h2 id="title10" data-en="Receipt received">Resit diterima</h2>
+<p id="body10" data-en="Thank you! Your booking is awaiting admin confirmation. Please keep this reference number.">Terima kasih! Tempahan anda menunggu pengesahan admin. Sila simpan nombor rujukan ini.</p>
+<div class="ref10"><small data-en="Booking reference">Rujukan tempahan</small><strong id="ref10"></strong></div>
+<button type="button" id="home10" data-en="Home" autofocus>Laman utama</button></div></dialog>
 <dialog id=viewer></dialog>
 <style>
 #viewer.story .gControls{margin:0;bottom:0;padding:clamp(42px,10dvh,88px) 16px 16px;background:linear-gradient(to top,rgba(5,16,12,.48),rgba(5,16,12,.2) 42%,transparent);pointer-events:none}
@@ -331,7 +351,7 @@ function storyBackdrop(v){
 .trail b{color:#16573a;border-bottom:3px solid #238156;padding:10px 0}
 #checkout #returnStep{background:#edf4ed;color:#174735;padding:10px 16px;margin-bottom:16px}
 #order #nextStep{margin-top:10px}#checkout #guestLine{overflow-wrap:anywhere}
-#transfer[hidden]{display:none!important}</style><div class="box" id="checkout" hidden><div class="trail" id="trail"></div><button id="returnStep" data-en="← Back">← Kembali</button><form id="order" autocomplete="off"><small data-en="TLV">TLV</small><h3 id="stageTitle"></h3><b id="summary"></b><div id="bill" class="price"></div><div id="customer"><div class="fields"><label><span data-en="Full name *">Nama penuh *</span><input name="name" required maxlength="160"></label><label><span data-en="Email *">Emel *</span><input name="email" required type=email maxlength="160"></label><label><span data-en="Phone *">No. telefon *</span><input name="phone" type=tel required maxlength="30"></label><label><span data-en="Total guests *">Jumlah tetamu (pax) *</span><input name="pax" required type="number" min="1" value="1"></label><label><span data-en="Tent type / setup">Jenis khemah / setup</span><input name="setup" maxlength=160></label></div><p id="limits"></p><button id="nextStep" type="submit" data-en="Hold for 15 min & pay →">Kunci 15 minit & bayar →</button></div><div id="payment"><p id="guestLine"></p><div id="hold9" style="border-radius:18px;padding:20px;margin:16px 0;text-align:center"><b id="notice9"></b><strong id="time9" role="timer" style="display:block;font:700 36px/1.5 system-ui;font-variant-numeric:tabular-nums"></strong><a id="help9" target="_blank" rel="noopener">WhatsApp TLV ↗</a></div><aside id="transfer">
+#transfer[hidden]{display:none!important}</style><div class="box" id="checkout" hidden><div class="trail" id="trail"></div><button id="returnStep" data-en="← Back">← Kembali</button><form id="order" autocomplete="off"><small data-en="TLV">TLV</small><h3 id="stageTitle"></h3><b id="summary"></b><div id="bill" class="price"></div><div id="customer"><div class="fields"><label><span data-en="Full name *">Nama penuh *</span><input name="name" required maxlength="160"></label><label><span data-en="Email *">Emel *</span><input name="email" required type=email maxlength="160"></label><label><span data-en="Phone *">No. telefon *</span><input name="phone" type=tel required maxlength="30"></label><label><span data-en="Total guests *">Jumlah tetamu (pax) *</span><input name="pax" required type="number" min="1" value="1"></label><label><span data-en="Tent type / setup">Jenis khemah / setup</span><input name="setup" maxlength=160></label></div><p id="limits"></p><button id="nextStep" type="submit" data-en="Payment">Bayaran</button></div><div id="payment"><p id="guestLine"></p><div id="hold9" style="border-radius:18px;padding:20px;margin:16px 0;text-align:center"><b id="notice9"></b><strong id="time9" role="timer" style="display:block;font:700 36px/1.5 system-ui;font-variant-numeric:tabular-nums"></strong><a id="help9" target="_blank" rel="noopener">WhatsApp TLV ↗</a></div><aside id="transfer">
 <div class="due"><span data-en="Full payment">Bayaran penuh</span><b id="totalBank"></b></div>
 
 <div class="account"><b>Maybank</b><div class="acctline"><span id="number"></span><button id="copyBank" type="button" data-en="Copy number">Salin nombor</button></div>
@@ -660,9 +680,14 @@ form.onsubmit=async ev=>{
  const result=await request10(api,{method:'POST',body:JSON.stringify(payload)},65000)
  if(result.id===id&&result.received===true){
  clearInterval(clock9);deadline=0;ticket=null;form.reset();form.hidden=true;q('#returnStep').hidden=true
- out.textContent=t('Diterima. Menunggu pengesahan admin. Simpan rujukan ','Received. Pending admin confirmation. Save reference ')+ref
- const restart=document.createElement('button');restart.textContent=t('Laman utama','Home');restart.onclick=()=>location.replace(location.href.split('#')[0]+'?home='+Date.now());out.after(restart)
- q('#switch').disabled=true
+ out.textContent=''
+ const box=q('#received10')
+ document.body.append(box)
+ q('#ref10').textContent=ref
+ q('#home10').onclick=()=>location.replace(location.pathname)
+ box.oncancel=e=>{e.preventDefault();q('#home10').click()}
+ box.showModal()
+ return
  }else{
  const errors={expired:['Masa tamat','Hold expired'],changed:['Maklumat berubah','Details changed'],busy:['Tarikh penuh','Dates unavailable'],capacity:['Semak jumlah pax','Check guest count'],price:['Harga berubah','Price changed'],closed:['Tempahan ditutup','Bookings closed'],dates:['Semak tarikh','Check dates'],input:['Semak maklumat','Check details'],file:['Semak fail resit','Check receipt file'],limit:['Had permohonan dicapai','Request limit reached']}
  if(!Object.hasOwn(errors,result.error))throw Error()
