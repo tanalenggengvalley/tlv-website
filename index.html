@@ -601,7 +601,7 @@ form.onsubmit=async ev=>{
  out.textContent=t('Menyemak kekosongan…','Checking availability…')
  const before=choice
  try{
- const fresh=await readLive()
+ const fresh=await readLive(true)
  if(current!==2||choice!==before||location.hash!=='#booking')return
  if(!fresh.open||!fresh.bank){out.textContent=t('Tempahan ditutup.','Bookings closed.');return}
  if(choice.start<fresh.today||fresh.bank!==live.bank||JSON.stringify(fresh.holidays)!==JSON.stringify(holidays)||choice.units.some(id=>{
@@ -683,12 +683,15 @@ function preview(host,i,style){
  function show(){
  stop();elapsed=0
  const f=files?.[index]
- media.innerHTML=(f?f.video?'<video playsinline preload="metadata" src="'+f.url+'"></video>':'<img alt="TLV" src="'+f.url+'">':'<span class="sceneArt s'+index+'">'+art[records[i].category]+'</span>')+
+ const optimized=f?.url.replace('/upload/',f.video?'/upload/c_limit,w_1280,h_1280,q_auto,vc_h264,f_mp4/':'/upload/c_limit,w_1440,h_1440,q_auto,f_auto/')
+ media.innerHTML=(f?f.video?'<video playsinline preload="metadata" src="'+optimized+'"></video>':'<img alt="TLV" src="'+optimized+'">':'<span class="sceneArt s'+index+'">'+art[records[i].category]+'</span>')+
  (count>1?'<button class=l aria-label="Previous">‹</button><button class=r aria-label="Next">›</button>':'')+
  '<button class=play aria-label="'+t('Main video','Play video')+'"></button><span class=dots>'+Array.from({length:count},(_,k)=>k===index?'●':'○').join('')+'</span>'
+ const photo=media.querySelector('img')
+ if(photo&&f)photo.onerror=()=>{photo.onerror=null;photo.src=f.url}
  if(f?.video){
  let v=media.querySelector('video');if(story)storyBackdrop(v);v.onended=()=>advance(1)
- v.onerror=()=>{stop();media.querySelector('.play').textContent=t('Format tidak disokong','Unsupported format')}
+ v.onerror=()=>{if(v.getAttribute('src')!==f.url){v.src=f.url;if(playing)v.play().catch(stop);return}stop();media.querySelector('.play').textContent=t('Format tidak disokong','Unsupported format')}
  if(!inline){const audio=document.createElement('button');audio.className='audio';audio.textContent=muted?'🔇':'🔊';audio.onclick=e=>{e.stopPropagation();muted=!muted;v.muted=muted;audio.textContent=muted?'🔇':'🔊'};media.append(audio)}
  }
  }
@@ -799,8 +802,8 @@ async function request10(url,opts={},ms=22000){
  const c=new AbortController(),timer=setTimeout(()=>c.abort(),ms)
  try{const res=await fetch(url,{credentials:'omit',cache:'no-store',signal:c.signal,...opts});if(!res.ok)throw Error();return await res.json()}finally{clearTimeout(timer)}
 }
-async function readLive(){
- const d=await request10(api)
+async function readLive(fresh=false){
+ const d=await request10(api+(fresh?'?fresh=1':''))
  if(!d.ok||!d.multi||!d.units.length||!d.today)throw Error()
  return d
 }
